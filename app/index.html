@@ -3,23 +3,301 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Steady Ledger — Household Budgets on Real Numbers</title>
-<meta name="description" content="A household budget site built on real official statistics: what households actually spend, and a working planner to build your own budget.">
-<link rel="stylesheet" href="style.css">
+<title>The Household Ledger</title>
+<meta name="description" content="A working household budget site: real official spending figures for the US, UK, India and Indonesia, a 50/30/20 planner, and calculators that actually compute.">
+<link rel="stylesheet" href="css/main.css">
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
-<header class="site-head">
-  <div class="brand">
-    <span class="wordmark"><a href="#/">Steady Ledger</a></span>
-    <span class="tagline">Household budgets on real numbers</span>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <div class="brand"><span class="mark">§</span><span class="name">The Household Ledger</span><span class="tag">Real numbers. Real plans. A budget that holds.</span></div>
+    <nav aria-label="Main">
+      <a href="#/">Home</a>
+      <a href="#/lines">Budget lines</a>
+      <a href="#/planner">Planner</a>
+      <a href="#/compare">Compare</a>
+      <a href="#/calculators">Calculators</a>
+      <a href="#/wages">Wages</a>
+      <a href="#/sources">Sources</a>
+    </nav>
   </div>
-  <div id="nav"></div>
 </header>
-<main id="view" aria-live="polite"></main>
-<footer class="site-foot">
-  <p><strong>Steady Ledger</strong> — every figure on this site comes from a published official statistic, cited with its year on the Sources page.</p>
-  <p>The planner and calculators run entirely in your browser. Nothing you type is sent anywhere, stored anywhere, or seen by anyone.</p>
+<main id="main">
+
+<!-- ============ HOME ============ -->
+<section id="page-home">
+  <div class="hero">
+    <div>
+      <h1>What does a household actually spend?</h1>
+      <p class="lede">Not a guess — the official numbers. The average American household spent $77,280 in 2023. A British household spends £676.60 a week. An Indonesian spends half of everything on food. This site puts the real figures next to tools that turn them into a plan for your own home.</p>
+      <p><a class="button" href="#/planner">Build my budget →</a> <a class="button secondary" href="#/lines">Browse 61 budget lines →</a></p>
+      <p class="hint">Every figure on this site names its source and year. Nothing here is invented, and no page needs the network — it all runs from these files.</p>
+    </div>
+    <div class="donut-box">
+      <h2 style="margin-top:0">The 50/30/20 rule</h2>
+      <div id="home-donut" aria-live="polite"></div>
+      <p class="muted small">On a $5,000 month: $2,500 needs, $1,500 wants, $1,000 savings. <a href="#/planner">Try it with your pay →</a></p>
+    </div>
+  </div>
+
+  <h2>Where the money goes</h2>
+  <p>The biggest slice of each country's budget, as a share of all spending:</p>
+  <div id="home-bars"></div>
+  <p class="hint">Sources: BLS Consumer Expenditure Survey 2023 (US), ONS Family Spending FYE 2025 (UK), NSSO HCES 2022-23 (India), BPS Susenas March 2024 (Indonesia).</p>
+
+  <h2>Four countries, four budgets</h2>
+  <div class="grid" id="country-cards"></div>
+
+  <h2>Four fifths of an Indonesian budget</h2>
+  <p>In Indonesia, food, housing and transport take 81.2% of the average monthly budget — and food's share has risen, not fallen, as incomes grew. The other 18.8% is everything else put together.</p>
+  <div id="home-stack"></div>
+  <p class="hint">BPS Susenas, March 2024: food Rp 751,789 · housing Rp 391,751 · transport Rp 75,028 · non-basic Rp 281,988, per person per month.</p>
+
+  <h2>The rule, in plain money</h2>
+  <div class="grid" id="rule-cards"></div>
+
+  <h2>Tools that do the sums</h2>
+  <div class="grid">
+    <article class="card"><h3>Budget planner</h3><p>Turn your take-home pay into a 50/30/20 plan, then judge your real spending against it.</p><p><a href="#/planner">Open the planner →</a></p></article>
+    <article class="card"><h3>Compare your spending</h3><p>Type what you spend each month and see, line by line, where you sit against the national average.</p><p><a href="#/compare">Compare now →</a></p></article>
+    <article class="card"><h3>Emergency fund</h3><p>How big a safety net you need, and how many months it takes to build at your saving rate.</p><p><a href="#/calculators">Calculate →</a></p></article>
+    <article class="card"><h3>Debt payoff</h3><p>Months to clear a balance at your APR — and what it costs you in interest.</p><p><a href="#/calculators">Calculate →</a></p></article>
+    <article class="card"><h3>Housing check</h3><p>Is this rent or mortgage affordable? The 30% rule, applied to your pay.</p><p><a href="#/calculators">Calculate →</a></p></article>
+    <article class="card"><h3>Grocery estimator</h3><p>What food should cost for your household size, from official per-person figures.</p><p><a href="#/calculators">Calculate →</a></p></article>
+  </div>
+  <p><button id="download-csv" type="button">Download all 61 budget lines as CSV</button></p>
+</section>
+
+<!-- ============ BUDGET LINES ============ -->
+<section id="page-lines" hidden>
+  <h1>Budget lines</h1>
+  <p class="lede">61 real budget lines from four countries' official statistics. Filter by country, search for a category, or sort by amount. Every line carries its source — the full citations are on the <a href="#/sources">Sources</a> page.</p>
+  <div class="filters">
+    <label class="field"><span>Country</span>
+      <select id="lines-country">
+        <option value="all">All four countries</option>
+        <option value="us">United States</option>
+        <option value="uk">United Kingdom</option>
+        <option value="in">India</option>
+        <option value="id">Indonesia</option>
+      </select>
+    </label>
+    <label class="field"><span>Search</span>
+      <input type="text" id="lines-search" placeholder="e.g. food, housing, transport">
+    </label>
+  </div>
+  <p id="lines-count" class="muted" aria-live="polite"></p>
+  <div class="table-wrap">
+    <table id="lines-table">
+      <thead><tr>
+        <th data-sort="label">Budget line</th>
+        <th data-sort="countryName">Country</th>
+        <th data-sort="amount" class="num">Amount</th>
+        <th data-sort="share" class="num">Share</th>
+        <th>Period</th>
+        <th>Source</th>
+      </tr></thead>
+      <tbody id="lines-table-body"></tbody>
+    </table>
+  </div>
+  <p class="hint">Amounts are in each country's own money — dollars, pounds, rupees and rupiah are never converted, so no exchange rate is invented. India rupee amounts marked "derived" are the published share × MPCE from the same release.</p>
+</section>
+
+<!-- ============ PLANNER ============ -->
+<section id="page-planner" hidden>
+  <h1>Budget planner</h1>
+  <p class="lede">Start with your monthly take-home pay. The planner splits it by the 50/30/20 rule — needs, wants, savings — and then, if you type what you actually spend, judges your split against the rule.</p>
+  <form id="planner-form" class="tool" action="#/planner">
+    <div class="split">
+    <div>
+    <h3>Your money</h3>
+    <label class="field"><span>Country (currency)</span>
+      <select id="planner-country">
+        <option value="us">United States (USD)</option>
+        <option value="uk">United Kingdom (GBP)</option>
+        <option value="in">India (INR)</option>
+        <option value="id">Indonesia (IDR)</option>
+      </select>
+    </label>
+    <label class="field"><span>Monthly take-home pay</span>
+      <input type="number" id="planner-income" min="0" step="any" value="5000" inputmode="decimal">
+    </label>
+    <div class="filters">
+      <label class="field"><span>Needs %</span><input type="number" id="planner-needs" min="0" max="100" value="50"></label>
+      <label class="field"><span>Wants %</span><input type="number" id="planner-wants" min="0" max="100" value="30"></label>
+    </div>
+    <p class="hint">Savings take the rest: <strong id="plan-save-pct">20%</strong>. The three shares always add to 100%.</p>
+    <div class="plan-bars">
+      <div class="plan-bar"><span>Needs</span><span class="track"><span class="fill" id="bar-needs" style="width:50%"></span></span><span class="num" id="plan-needs">$2,500</span></div>
+      <div class="plan-bar"><span>Wants</span><span class="track"><span class="fill wants" id="bar-wants" style="width:30%"></span></span><span class="num" id="plan-wants">$1,500</span></div>
+      <div class="plan-bar"><span>Savings</span><span class="track"><span class="fill save" id="bar-save" style="width:20%"></span></span><span class="num" id="plan-save">$1,000</span></div>
+    </div>
+    <p class="verdict-line">On <strong id="plan-income">$5,000</strong> a month, that is the plan. Now the honest part:</p>
+    </div>
+    <div>
+    <h3>What you actually spend</h3>
+    <label class="field"><span>Needs a month (rent, food, transport, bills)</span><input type="number" id="planner-actual-needs" min="0" step="any" value="2800"></label>
+    <label class="field"><span>Wants a month (eating out, streaming, holidays)</span><input type="number" id="planner-actual-wants" min="0" step="any" value="1400"></label>
+    <label class="field"><span>Saving a month</span><input type="number" id="planner-actual-save" min="0" step="any" value="800"></label>
+    <button type="submit">Judge my budget</button>
+    <div id="planner-verdict" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+    </div>
+  </form>
+  <p class="hint">The 50/30/20 rule comes from Elizabeth Warren's book <i>All Your Worth</i> (2005): half your take-home pay for needs, 30% for wants, 20% for savings and extra debt payments. It is a starting point, not a law — a household in a costly city may need 60% for needs, and one with a small income may save less. The planner lets you move the bands and see the money change.</p>
+</section>
+
+<!-- ============ COMPARE ============ -->
+<section id="page-compare" hidden>
+  <h1>Compare your spending</h1>
+  <p class="lede">Pick your country, type what you spend each month, and see each line against the national average. The black tick on each bar is the average household; your bar shows where you stand.</p>
+  <form id="compare-form" class="tool" action="#/compare">
+    <div class="split">
+    <div>
+    <label class="field"><span>Country</span>
+      <select id="compare-country">
+        <option value="us">United States — BLS CE 2023</option>
+        <option value="uk">United Kingdom — ONS FYE 2025</option>
+        <option value="in">India — NSSO HCES 2022-23 (urban)</option>
+        <option value="id">Indonesia — BPS Susenas Mar 2024</option>
+      </select>
+    </label>
+    <div id="compare-inputs"></div>
+    <button type="submit">Compare</button>
+    </div>
+    <div id="compare-result" aria-live="polite"></div>
+    </div>
+  </form>
+  <p class="hint">Averages are monthly. US annual figures are divided by 12; UK weekly figures are multiplied by 52 and divided by 12; India and Indonesia figures are monthly already. Your numbers never leave this page — nothing is sent anywhere.</p>
+</section>
+
+<!-- ============ CALCULATORS ============ -->
+<section id="page-calculators" hidden>
+  <h1>Calculators</h1>
+  <p class="lede">Five tools, each doing one sum properly. Type a number and the answer updates as you type.</p>
+  <div class="calc-grid">
+    <form id="emergency-form" class="tool" action="#/calculators">
+      <h3>Emergency fund</h3>
+      <label class="field"><span>Essential spending a month</span><input type="number" id="emergency-monthly" min="0" step="any" value="2500"></label>
+      <label class="field"><span>Months to cover</span><input type="number" id="emergency-months" min="1" max="12" value="3"></label>
+      <label class="field"><span>You can save a month</span><input type="number" id="emergency-saving" min="0" step="any" value="200"></label>
+      <label class="field"><span>Currency</span>
+        <select id="emergency-currency"><option value="$">USD ($)</option><option value="£">GBP (£)</option><option value="₹">INR (₹)</option><option value="Rp">IDR (Rp)</option></select>
+      </label>
+      <button type="submit">Work it out</button>
+      <div id="emergency-result" aria-live="polite"></div>
+    </form>
+
+    <form id="savings-form" class="tool" action="#/calculators">
+      <h3>Savings goal</h3>
+      <label class="field"><span>Goal amount</span><input type="number" id="savings-goal" min="0" step="any" value="5000"></label>
+      <label class="field"><span>Already saved</span><input type="number" id="savings-have" min="0" step="any" value="500"></label>
+      <label class="field"><span>Monthly contribution</span><input type="number" id="savings-monthly" min="0" step="any" value="150"></label>
+      <label class="field"><span>Interest a year (%)</span><input type="number" id="savings-rate" min="0" max="30" step="any" value="4"></label>
+      <label class="field"><span>Currency</span>
+        <select id="savings-currency"><option value="$">USD ($)</option><option value="£">GBP (£)</option><option value="₹">INR (₹)</option><option value="Rp">IDR (Rp)</option></select>
+      </label>
+      <button type="submit">Work it out</button>
+      <div id="savings-result" aria-live="polite"></div>
+    </form>
+
+    <form id="debt-form" class="tool" action="#/calculators">
+      <h3>Debt payoff</h3>
+      <label class="field"><span>Balance owed</span><input type="number" id="debt-balance" min="0" step="any" value="3000"></label>
+      <label class="field"><span>APR (%)</span><input type="number" id="debt-apr" min="0" max="100" step="any" value="22"></label>
+      <label class="field"><span>Monthly payment</span><input type="number" id="debt-pay" min="0" step="any" value="150"></label>
+      <label class="field"><span>Currency</span>
+        <select id="debt-currency"><option value="$">USD ($)</option><option value="£">GBP (£)</option><option value="₹">INR (₹)</option><option value="Rp">IDR (Rp)</option></select>
+      </label>
+      <button type="submit">Work it out</button>
+      <div id="debt-result" aria-live="polite"></div>
+    </form>
+
+    <form id="housing-form" class="tool" action="#/calculators">
+      <h3>Housing affordability</h3>
+      <label class="field"><span>Monthly take-home pay</span><input type="number" id="housing-income" min="0" step="any" value="5000"></label>
+      <label class="field"><span>Rent or mortgage a month</span><input type="number" id="housing-rent" min="0" step="any" value="1500"></label>
+      <label class="field"><span>Currency</span>
+        <select id="housing-currency"><option value="$">USD ($)</option><option value="£">GBP (£)</option><option value="₹">INR (₹)</option><option value="Rp">IDR (Rp)</option></select>
+      </label>
+      <button type="submit">Work it out</button>
+      <div id="housing-result" aria-live="polite"></div>
+    </form>
+
+    <form id="grocery-form" class="tool" action="#/calculators">
+      <h3>Grocery estimator</h3>
+      <label class="field"><span>People in the household</span><input type="number" id="grocery-people" min="1" max="20" value="4"></label>
+      <label class="field"><span>Country</span>
+        <select id="grocery-country">
+          <option value="us">United States</option>
+          <option value="uk">United Kingdom</option>
+          <option value="in">India</option>
+          <option value="id">Indonesia</option>
+        </select>
+      </label>
+      <button type="submit">Work it out</button>
+      <div id="grocery-result" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<!-- ============ WAGES ============ -->
+<section id="page-wages" hidden>
+  <h1>Wages &amp; living costs in Indonesia</h1>
+  <p class="lede">A budget only makes sense against what people earn. Indonesia sets a provincial minimum wage (UMP) every year; Jakarta's is the highest, Central Java's the lowest — more than twice the gap.</p>
+  <h2>Provincial minimum wage (UMP), 2025</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Province</th><th class="num">UMP 2025 (Rp/month)</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>DKI Jakarta</td><td class="num">5,396,761</td><td>Highest in Indonesia; +6.5% on 2024 (Rp 5,067,381)</td></tr>
+        <tr><td>Papua</td><td class="num">4,285,850</td><td>Second highest</td></tr>
+        <tr><td>Aceh</td><td class="num">3,685,616</td><td></td></tr>
+        <tr><td>Bali</td><td class="num">2,996,560</td><td></td></tr>
+        <tr><td>Jawa Timur</td><td class="num">2,305,985</td><td></td></tr>
+        <tr><td>Jawa Barat</td><td class="num">2,191,238</td><td></td></tr>
+        <tr><td>Jawa Tengah</td><td class="num">2,169,349</td><td>Lowest in Indonesia</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Source: Ministry of Manpower Regulation (Permenaker) No. 16/2024; Jakarta Governor's decree, December 2024. The 2025 UMP rose 6.5% on average across the provinces.</p>
+  <h2>What that wage has to cover</h2>
+  <p>The average Indonesian spends Rp 1,500,556 a month (BPS Susenas, March 2024) — so a single person on the Jakarta UMP has about 3.6× the average spend, while a single person on the Central Java UMP has about 1.4×. The poverty line is far below both: Rp 609,160 a month in March 2025 (Rp 454,299 food + Rp 154,861 non-food), rising to Rp 641,443 by September 2025.</p>
+  <p>In Jakarta itself, average spending is much higher: about Rp 2.96 million per person a month in 2025 (BPS Jakarta) — Rp 1.15 million on food and Rp 1.81 million on everything else. A Jakarta household of four on one UMP spends roughly half its income before it has eaten, travelled or paid rent.</p>
+  <p class="hint">A household budget is not one number. Compare your own wage with the UMP where you live, then run the <a href="#/planner">planner</a> on it.</p>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="page-sources" hidden>
+  <h1>Sources</h1>
+  <p class="lede">Every number on this site comes from one of these releases. Where a figure is derived from a published share, the table says so. No figure is estimated, rounded beyond the release, or converted between currencies.</p>
+  <ol class="source-list">
+    <li><span class="src">United States — Bureau of Labor Statistics, Consumer Expenditure Survey 2023</span> (released September 2024). Average annual expenditures per consumer unit: total $77,280; housing $25,436; transportation $13,174; food $9,985; personal insurance &amp; pensions $9,556; healthcare $6,159; entertainment $3,635; apparel &amp; services $2,041; furnishings &amp; equipment $2,508; alcoholic beverages $637; shelter $15,499; vehicle purchases $5,539; other vehicle expenses $3,845; gasoline $2,694; public transport $1,096. <span class="muted">bls.gov, Consumer Expenditures 2023.</span></li>
+    <li><span class="src">United Kingdom — Office for National Statistics, Family Spending in the UK, FYE 2025</span> (Living Costs and Food Survey, April 2024–March 2025). Average weekly household expenditure £676.60 across 13 COICOP groups, from housing (net) fuel &amp; power £118.40 to education £8.70. The 13 groups sum exactly to the total. <span class="muted">ons.gov.uk.</span></li>
+    <li><span class="src">India — National Sample Survey Office, Household Consumption Expenditure Survey 2022-23</span>, Ministry of Statistics and Programme Implementation (factsheet, February 2024). Average monthly per capita expenditure (MPCE): rural ₹3,773, urban ₹6,459; food share 46.4% rural, 39.2% urban; item shares for beverages &amp; processed food, milk, cereals, vegetables, conveyance, durable goods and toilet articles; bottom 5% fractile ₹1,373 rural, ₹2,001 urban. <span class="muted">mospi.gov.in.</span></li>
+    <li><span class="src">Indonesia — Statistics Indonesia (BPS), National Socio-Economic Survey (Susenas), March 2024.</span> Average monthly per capita expenditure Rp 1,500,556: food Rp 751,789 (50.1%), housing Rp 391,751 (26.1%), transport Rp 75,028 (5.0%), non-basic Rp 281,988 (18.8%). <span class="muted">bps.go.id.</span></li>
+    <li><span class="src">Indonesia — BPS Jakarta, 2025.</span> Average spending in Jakarta about Rp 2.96 million per person a month: food Rp 1.15 million, non-food Rp 1.81 million.</li>
+    <li><span class="src">Indonesia — BPS, Poverty Profile, March and September 2025.</span> Poverty line Rp 609,160 (March 2025) and Rp 641,443 (September 2025) per capita per month, food and non-food split as shown.</li>
+    <li><span class="src">Indonesia — Ministry of Manpower Regulation (Permenaker) No. 16/2024.</span> Provincial minimum wages (UMP) 2025: Jakarta Rp 5,396,761, Aceh Rp 3,685,616, Bali Rp 2,996,560, Jawa Timur Rp 2,305,985, Jawa Barat Rp 2,191,238, Jawa Tengah Rp 2,169,349, Papua Rp 4,285,850.</li>
+    <li><span class="src">The 50/30/20 rule</span> — Elizabeth Warren and Amelia Warren Tyagi, <i>All Your Worth: The Ultimate Lifetime Money Plan</i> (2005).</li>
+  </ol>
+  <h2>How to read the figures</h2>
+  <ul>
+    <li><strong>Per consumer unit, per household, per person</strong> are different things: the US figures are per consumer unit per year, the UK per household per week, India and Indonesia per person per month. The tables say which.</li>
+    <li><strong>Derived amounts</strong> (India) are the release's own percentage share multiplied by its own MPCE, and are labelled derived wherever they appear.</li>
+    <li><strong>No conversions.</strong> Dollars, pounds, rupees and rupiah are never turned into each other, so no exchange rate — and no error from one — appears anywhere.</li>
+    <li><strong>Years differ</strong> because releases differ: 2023 for the US, 2024–25 for the UK, 2022–23 for India, 2024–25 for Indonesia. Each table names its year.</li>
+  </ul>
+</section>
+
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p><strong>The Household Ledger</strong> — a working budget site built from official statistics. Figures: BLS (US, 2023), ONS (UK, FYE 2025), NSSO (India, 2022-23), BPS (Indonesia, 2024-25). The 50/30/20 rule: Warren &amp; Tyagi (2005). All calculations happen in your browser; nothing is sent anywhere.</p>
+    <p><a href="#/sources">Sources</a> · <a href="#/lines">Budget lines</a> · <a href="#/planner">Planner</a></p>
+  </div>
 </footer>
-<script type="module" src="main.js"></script>
 </body>
 </html>
